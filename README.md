@@ -6,7 +6,7 @@
 
 SafeOps 是自然语言与 Linux 运维能力之间的安全桥梁：它通过真实系统证据和 MCP 工具完成调查，并把受控写操作约束在“意图校验、风险评估、审批、最小权限执行、验证与回滚”的边界内。它不是普通聊天机器人，也不会把模型生成的 Shell 命令直接交给 Linux。
 
-> 当前状态：七类统一 Collector、八视图中文 Web、六套 Benchmark、8 域 39 个 MCP Tool、双 Guard/Risk、完整 Trace、通用 Agent Runtime、证据图/BM25/RCA、审批/最小权限执行，以及端口、CPU、磁盘/日志、多轮文件和发布部署流程已通过官方银河麒麟 V11/LoongArch64 目标验证。运行时 `1a10880` 完成真实 Provider 与多轮写流程，后续版本完成默认数据保留卸载/配置连续性重装；运行时 `b5383e9` 通过已安装非 root Registry 对全部 39 个 Tool 的逐一结构化调用，`2b26de4` 完成真实 Chrome 八视图审计，合并版 `7479752` 又完成原生 39/39 Tool 复测与六套 Benchmark，候选运行时 `053fc2c` 完成 7/7 Collector 与两个传输适配模型的原生计数审计。
+> 当前状态：七类统一 Collector、八视图中文 Web、六套 Benchmark、8 域 39 个 MCP Tool、双 Guard/Risk、完整 Trace、通用 Agent Runtime、证据图/BM25/RCA、审批/最小权限执行，以及端口、CPU、磁盘/日志、多轮文件和发布部署流程已通过官方银河麒麟 V11/LoongArch64 目标验证。运行时 `1a10880` 完成真实 Provider 与多轮写流程，后续版本完成默认数据保留卸载/配置连续性重装；候选运行时 `b5383e9`（合并为 `816f8cf`）通过已安装非 root Registry 对全部 39 个 Tool 的逐一结构化调用，`2b26de4`（合并为 `7479752`）完成真实 Chrome 八视图审计，合并版 `7479752` 又完成原生 39/39 Tool 复测与六套 Benchmark，候选运行时 `053fc2c`（合并为 `4861dcf`）完成 7/7 Collector 与两个传输适配模型的原生计数审计。候选提交和仓库提交的完整映射见[目标证据索引](docs/evidence/README.md)。
 
 ## 五大核心支柱
 
@@ -79,7 +79,7 @@ docs/                架构差距、研究、覆盖矩阵
 
 - Linux；真实 `/proc` 测试仅在 Linux 执行
 - Go 1.25 或更高
-- Node.js 与 npm
+- Node.js 24 与 npm；最低支持 `^20.19.0 || ^22.12.0 || >=24.0.0`
 - 推荐 `make`；若缺失，可直接运行 Makefile 中的底层命令
 - `systemctl`、`journalctl`、`ss`、`ip` 用于固定参数感知与目标探测
 
@@ -88,7 +88,7 @@ docs/                架构差距、研究、覆盖矩阵
 ## 快速开始
 
 ```bash
-npm --prefix web install
+npm --prefix web ci
 make test
 make build-native
 ./bin/safeops-server \
@@ -193,7 +193,7 @@ make release              # 全门禁、双架构构建、LoongArch64 发布包�
 - CPU 状态机在目标机完成 7/7，持久化基线与精确进程身份，审批后重新采样 CPU 并验证进程消失。磁盘/日志状态机完成 8/8，使用新文件快照和独立隔离审批，并明确隔离不等于释放同文件系统物理空间。
 - 最终合并版在同一 Session 中完成大文件发现、有界上下文追问、第三项隔离和同记录恢复。追问只 `stat` 三个已选资源；四段 Trace 均为 `VALID`，恢复后的 2/3/4 MiB 文件身份与大小一致。
 
-八视图中文界面、会话生命周期、审批卡、RCA/Trace 投影和 SSE gap 恢复具有完整自动化测试。已安装的 `2b26de4` 目标控制台又通过真实 Chrome 系统遍历：Console、Overview、Tool、Safety、RCA、Audit、Allowlist、LLM 八个视图全部到达，39 个网络响应均为 HTTP 200，无浏览器错误、异常、失败请求、横向溢出或未命名 DOM/Accessibility 交互控件，因此 UI 提升为 `TARGET_VERIFIED`。
+八视图中文界面、会话生命周期、审批卡、RCA/Trace 投影和 SSE gap 恢复具有完整自动化测试。已安装的候选运行时 `2b26de4`（合并为 `7479752`）目标控制台又通过真实 Chrome 系统遍历：Console、Overview、Tool、Safety、RCA、Audit、Allowlist、LLM 八个视图全部到达，39 个网络响应均为 HTTP 200，无浏览器错误、异常、失败请求、横向溢出或未命名 DOM/Accessibility 交互控件，因此 UI 提升为 `TARGET_VERIFIED`。
 
 ## 安全设计
 
@@ -213,10 +213,10 @@ make release              # 全门禁、双架构构建、LoongArch64 发布包�
 - 当前 16 个 Go commands 已用 `CGO_ENABLED=0 GOOS=linux GOARCH=loong64` 成功交叉构建。
 - `targetctl probe/test/report/doctor` 与 `scripts/probe-target.sh`、`scripts/target-test.sh` 已实现。Probe 覆盖 OS、架构、内核、glibc、systemd、journalctl/systemctl、ss/ip、Git/Go/GCC、proc、内存、磁盘和 journal JSON。
 - 最终 `1a10880` 包已在官方 Kylin Linux Advanced Server V11 (Swan25) `loong64` VM 原生运行。Probe/Test/Doctor 报告 ID 分别为 `target_0f70b837d6ab5d7c72bd`、`target_3ca1769f7eb00323a1d8`、`target_d05c9711293c083a26c2`，三份 SHA-256 均通过审计。
-- 后续运行时 `b5383e9` 修复了配置双 allowlist 根参数的 YAML 边界，并把 `targetctl test` 扩展为全部 39 个 Tool 的唯一调用计划；归档 SHA-256 为 `380660f64e08936f3f0581f94400bf3cedc3b51916ec21ea82cf706971b32076`，安装后报告 `target_ae6d4bbeb9ae7b8e5764` 的 39 个逐工具检查全部 `PASS`。
-- 运行时 `2b26de4` 为安装包加入显式 SVG favicon；归档 SHA-256 为 `0accff7af8ad7eaecabe4e262f4cbc1fa6caa9359f34615e5927174af8d135f8`。安装后真实 Chrome 八视图审计的 JSON SHA-256 为 `0e3d98cf68c694a58300e8c459b5eeb9bbfd796be0d8c0734a09de303d831101`。
+- 候选运行时 `b5383e9`（合并为 `816f8cf`）修复了配置双 allowlist 根参数的 YAML 边界，并把 `targetctl test` 扩展为全部 39 个 Tool 的唯一调用计划；归档 SHA-256 为 `380660f64e08936f3f0581f94400bf3cedc3b51916ec21ea82cf706971b32076`，安装后报告 `target_ae6d4bbeb9ae7b8e5764` 的 39 个逐工具检查全部 `PASS`。
+- 候选运行时 `2b26de4`（合并为 `7479752`）为安装包加入显式 SVG favicon；归档 SHA-256 为 `0accff7af8ad7eaecabe4e262f4cbc1fa6caa9359f34615e5927174af8d135f8`。安装后真实 Chrome 八视图审计的 JSON SHA-256 为 `0e3d98cf68c694a58300e8c459b5eeb9bbfd796be0d8c0734a09de303d831101`。
 - 精确合并版 `7479752` 的归档 SHA-256 为 `6b2aa3220af27ac24a5c407be9df23ab82e203a878913d4a414868dc76d910a8`。安装后报告 `target_7a42c5e387e7abeea4f8` 再次确认 8/8 MCP 与 39/39 原生调用；同一安装上的六套 Benchmark 全部 `PASS`、16 项指标均已测量。
-- 候选运行时 `053fc2c` 的归档 SHA-256 为 `d342dd4ed374cfe1b0f2145dd55dbf7eb8ce9c38e77a901a4b102e554a574ef8`。安装后报告 `target_df68d477155fd8d55d75` 以非 root `safeops` 执行 7/7 Collector、Prometheus/OpenTelemetry 两个适配模型和 39/39 MCP 调用；全部运行检查 `PASS`，整体仅因可选 `git`/`go` 缺失保持 `WARN`。
+- 候选运行时 `053fc2c`（合并为 `4861dcf`）的归档 SHA-256 为 `d342dd4ed374cfe1b0f2145dd55dbf7eb8ce9c38e77a901a4b102e554a574ef8`。安装后报告 `target_df68d477155fd8d55d75` 以非 root `safeops` 执行 7/7 Collector、Prometheus/OpenTelemetry 两个适配模型和 39/39 MCP 调用；全部运行检查 `PASS`，整体仅因可选 `git`/`go` 缺失保持 `WARN`。
 - 原生检查确认 glibc 2.38、systemd 255、Go 1.26.4/CGO0、8/8 MCP healthy、39/39 Tool discovered/called。仅目标镜像缺少非运行时依赖的 `git`、`go` 命令，报告因此保持 `WARN`。
 - 生成报告仍明确 `target_verified=false`，防止机器自提升；维护者依据报告、发布哈希与 Task/Trace 联合审计后，将对应项目能力标记为 `TARGET_VERIFIED`。
 
@@ -277,6 +277,7 @@ Ubuntu/amd64 与官方 Kylin V11/loong64 报告均包含六个 PASS 套件和 16
 - [里程碑计划](PLAN.md)
 - [实现约束](IMPLEMENT.md)
 - [真实状态与验证](STATUS.md)
+- [目标证据索引](docs/evidence/README.md)
 - [架构决策](ADR.md)
 - [架构差距 v3](docs/architecture-gap-v3.md)
 - [比赛要求覆盖矩阵](docs/competition-requirements-matrix.md)
